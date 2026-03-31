@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentaineinc AI Tool Decision Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B3A6B;
+  --navy-deep: #0F2548;
+  --teal: #0F6E56;
+  --teal-light: #E1F5EE;
+  --teal-mid: #1D9E75;
+  --amber: #854F0B;
+  --amber-light: #FAEEDA;
+  --amber-mid: #BA7517;
+  --gray-50: #F8F8F6;
+  --gray-100: #F0EFEB;
+  --gray-200: #DDDBD4;
+  --gray-400: #9B9A94;
+  --gray-600: #5F5E5A;
+  --gray-800: #2C2C2A;
+  --white: #FFFFFF;
+  --red-light: #FDECEA;
+  --red-text: #8B1A1A;
+  --font-display: 'Sora', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+.top-bar {
+  background: var(--navy-deep);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.08em;
+}
+
+.logo span {
+  color: #5DCAA5;
+  font-weight: 500;
+}
+
+.version-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.06em;
+}
+
+.hero {
+  background: var(--navy);
+  color: white;
+  padding: 48px 32px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -60px;
+  width: 320px; height: 320px;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: 40%;
+  width: 200px; height: 200px;
+  border: 1px solid rgba(93,202,165,0.12);
+  border-radius: 50%;
+}
+
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #5DCAA5;
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 600px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.nav-tabs {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.nav-tab {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-400);
+  padding: 16px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  position: relative;
+  top: 1px;
+}
+
+.nav-tab:hover { color: var(--gray-800); }
+
+.nav-tab.active {
+  color: var(--navy);
+  border-bottom-color: var(--teal-mid);
+}
+
+.content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+.section-title {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--teal);
+  margin-bottom: 20px;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.filter-label {
+  font-size: 12px;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  margin-right: 4px;
+}
+
+.filter-btn {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-btn:hover { border-color: var(--gray-400); color: var(--gray-800); }
+
+.filter-btn.active {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+
+.matrix-wrap {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.matrix-table th {
+  background: var(--navy);
+  color: white;
+  padding: 12px 10px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.matrix-table th:first-child {
+  text-align: left;
+  padding-left: 20px;
+  min-width: 260px;
+}
+
+.matrix-table th:last-child { border-right: none; }
+
+.group-row td {
+  background: var(--navy-deep);
+  color: #5DCAA5;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  padding: 8px 20px;
+  font-weight: 500;
+}
+
+.matrix-table tbody tr:not(.group-row) {
+  border-bottom: 1px solid var(--gray-100);
+  transition: background 0.1s;
+}
+
+.matrix-table tbody tr:not(.group-row):hover { background: #F5FBF8; }
+
+.task-cell {
+  padding: 12px 10px 12px 20px;
+  color: var(--gray-800);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.task-note {
+  font-size: 11px;
+  color: var(--gray-400);
+  font-weight: 400;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+}
+
+.rating-cell {
+  text-align: center;
+  padding: 12px 6px;
+  border-right: 1px solid var(--gray-100);
+}
+
+.rating-cell:last-child { border-right: none; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 22px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.pill-P { background: var(--teal-light); color: var(--teal); }
+.pill-S { background: var(--amber-light); color: var(--amber); }
+.pill-N { background: var(--gray-100); color: var(--gray-400); }
+
+.legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--gray-600);
+}
+
+.legend-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 18px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.hidden-row { display: none; }
+
+/* TOOL CARDS */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.tool-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  padding: 20px;
+  transition: border-color 0.15s;
+}
+
+.tool-card:hover { border-color: var(--teal-mid); }
+
+.tool-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tool-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.tool-abbr {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--navy);
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+}
+
+.tool-strength {
+  font-size: 13px;
+  color: var(--gray-600);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.tool-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool-meta-item {
+  font-size: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.meta-label {
+  font-family: var(--font-mono);
+  color: var(--gray-400);
+  min-width: 56px;
+  font-size: 10px;
+  padding-top: 1px;
+}
+
+.meta-val { color: var(--gray-800); }
+.meta-no { color: var(--red-text); }
+
+/* BACKEND DECISION */
+.backend-intro {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.backend-intro h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.backend-intro p {
+  font-size: 13px;
+  color: var(--gray-600);
+  line-height: 1.6;
+}
+
+.default-rule {
+  background: var(--teal-light);
+  border-left: 4px solid var(--teal-mid);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.default-rule h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+
+.default-rule p {
+  font-size: 13px;
+  color: var(--teal);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.backend-table-wrap {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.backend-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 720px;
+}
+
+.backend-table th {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: left;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.backend-table th:first-child { background: var(--navy); color: white; }
+.backend-table th.th-supa { background: var(--teal); color: white; }
+.backend-table th.th-fire { background: #B45309; color: white; }
+.backend-table th.th-other { background: var(--gray-600); color: white; }
+
+.backend-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  vertical-align: top;
+  font-size: 13px;
+  color: var(--gray-800);
+  line-height: 1.4;
+}
+
+.backend-table tr:last-child td { border-bottom: none; }
+
+.backend-table td:first-child {
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 12px;
+  background: var(--gray-50);
+  min-width: 160px;
+}
+
+.backend-table td:nth-child(2) { background: #F0FAF6; }
+.backend-table td:nth-child(3) { background: #FFF8ED; }
+.backend-table td:nth-child(4) { background: var(--gray-50); }
+
+.backend-table tbody tr:hover td { filter: brightness(0.97); }
+
+/* CHECKLIST */
+.checklist-grid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.checklist-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+  align-items: start;
+  transition: border-color 0.15s;
+}
+
+.checklist-card:hover { border-color: var(--teal-mid); }
+
+.q-number {
+  width: 44px;
+  height: 44px;
+  background: var(--navy);
+  color: white;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.q-body {}
+
+.q-question {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.q-why {
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.6;
+}
+
+.q-why strong { color: var(--gray-800); }
+
+/* RISK */
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.risk-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  padding: 20px;
+  border-top: 3px solid var(--amber-mid);
+}
+
+.risk-area {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.risk-question {
+  font-size: 13px;
+  color: var(--gray-800);
+  font-weight: 500;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.risk-action {
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.5;
+  padding-top: 10px;
+  border-top: 1px solid var(--gray-100);
+}
+
+/* WORKED EXAMPLES */
+.example-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.ex-tab {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ex-tab:hover { border-color: var(--navy); color: var(--navy); }
+
+.ex-tab.active {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+
+.example-panel { display: none; }
+.example-panel.active { display: block; }
+
+.ex-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.ex-header {
+  background: var(--navy);
+  color: white;
+  padding: 20px 24px;
+}
+
+.ex-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ex-header p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  font-family: var(--font-mono);
+}
+
+.ex-rows {}
+
+.ex-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.ex-row:last-child { border-bottom: none; }
+
+.ex-label {
+  padding: 14px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--gray-600);
+  background: var(--gray-50);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 16px;
+}
+
+.ex-value {
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--gray-800);
+  line-height: 1.5;
+}
+
+.ex-primary { background: var(--teal-light); }
+.ex-primary .ex-label { color: var(--teal); background: #C8EFE3; }
+.ex-primary .ex-value { color: var(--teal); font-weight: 500; }
+
+.ex-warning { background: var(--amber-light); }
+.ex-warning .ex-label { color: var(--amber); background: #F5DCB8; }
+.ex-warning .ex-value { color: var(--amber); }
+
+.ex-risk { background: var(--red-light); }
+.ex-risk .ex-label { color: var(--red-text); background: #F7D0CC; }
+.ex-risk .ex-value { color: var(--red-text); }
+
+/* CCA SECTION */
+.cca-grid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cca-block {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.cca-block-header {
+  padding: 14px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.cca-block-header.arch { background: var(--navy); color: #5DCAA5; }
+.cca-block-header.security { background: #6B3D11; color: #FAC775; }
+.cca-block-header.market { background: var(--gray-600); color: var(--gray-100); }
+
+.cca-items {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cca-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--gray-800);
+  line-height: 1.5;
+}
+
+.cca-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.dot-teal { background: var(--teal-mid); }
+.dot-amber { background: var(--amber-mid); }
+.dot-gray { background: var(--gray-400); }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-200);
+  padding: 16px 20px;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--gray-400);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.stat-val {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--gray-400);
+  margin-top: 2px;
+}
+
+.footer-bar {
+  background: var(--navy-deep);
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+  padding: 16px 32px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin-top: 40px;
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">SENTAINE<span>INC</span> / AI TOOL DECISION FRAMEWORK</div>
+  <div class="version-badge">v1.0 - MARCH 2026</div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">INTERNAL + CLIENT REFERENCE TOOL</div>
+  <h1>AI Tool Decision Framework</h1>
+  <p>The definitive tool selection and scoping reference for all Sentaineinc projects and client engagements. Use this to scope briefs, onboard staff, and prepare for CCA certification.</p>
+</div>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('matrix', this)">Decision matrix</button>
+  <button class="nav-tab" onclick="showTab('tools', this)">Tool universe</button>
+  <button class="nav-tab" onclick="showTab('backend', this)">Backend decision</button>
+  <button class="nav-tab" onclick="showTab('checklist', this)">Scoping checklist</button>
+  <button class="nav-tab" onclick="showTab('risk', this)">Risk filter</button>
+  <button class="nav-tab" onclick="showTab('examples', this)">Worked examples</button>
+  <button class="nav-tab" onclick="showTab('cca', this)">CCA reference</button>
+</nav>
+
+<div class="content">
+
+  <!-- MATRIX -->
+  <div id="sec-matrix" class="section active">
+    <div class="section-title">DECISION MATRIX</div>
+    <div class="filter-bar">
+      <span class="filter-label">FILTER:</span>
+      <button class="filter-btn active" onclick="filterMatrix('all', this)">All areas</button>
+      <button class="filter-btn" onclick="filterMatrix('automation', this)">Desktop automation</button>
+      <button class="filter-btn" onclick="filterMatrix('agents', this)">AI agents</button>
+      <button class="filter-btn" onclick="filterMatrix('data', this)">Data extraction</button>
+      <button class="filter-btn" onclick="filterMatrix('appdev', this)">App development</button>
+    </div>
+    <div class="matrix-wrap">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding-left:20px;">Task type</th>
+            <th>CCU</th><th>CCW</th><th>OAI</th><th>CC</th><th>APF</th><th>MCP</th><th>LOV</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body">
+          <tr class="group-row" data-group="automation"><td colspan="8">BROWSER AND DESKTOP AUTOMATION</td></tr>
+          <tr data-group="automation">
+            <td class="task-cell">Web scraping and data harvesting<div class="task-note">e.g. GhanaDataLayer actor builds</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="automation">
+            <td class="task-cell">Form filling and web data entry<div class="task-note">e.g. portal submissions, bookings</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="automation">
+            <td class="task-cell">Desktop application automation<div class="task-note">e.g. local ERP, Office, legacy apps</div></td>
+            <td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="automation">
+            <td class="task-cell">Document processing and file handling<div class="task-note">e.g. PDF extraction, report generation</div></td>
+            <td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr class="group-row" data-group="agents"><td colspan="8">AI AGENT DEVELOPMENT AND DEPLOYMENT</td></tr>
+          <tr data-group="agents">
+            <td class="task-cell">Single-agent task execution<div class="task-note">e.g. research, summarise, act on instructions</div></td>
+            <td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="agents">
+            <td class="task-cell">Multi-agent orchestration<div class="task-note">e.g. coordinator and specialist agent loops</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="agents">
+            <td class="task-cell">MCP server integration and tooling<div class="task-note">e.g. connecting Supabase, Gmail, Slack to agents</div></td>
+            <td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="agents">
+            <td class="task-cell">Autonomous workflow execution<div class="task-note">e.g. end-to-end processes, no human input</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr class="group-row" data-group="data"><td colspan="8">DATA EXTRACTION AND INTELLIGENCE PIPELINES</td></tr>
+          <tr data-group="data">
+            <td class="task-cell">Marketplace and platform scraping<div class="task-note">e.g. Jobberman, Tonaton, Jiji Ghana</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="data">
+            <td class="task-cell">Structured data processing and enrichment<div class="task-note">e.g. cleaning, classifying raw data</div></td>
+            <td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr data-group="data">
+            <td class="task-cell">Automated reporting and data delivery<div class="task-note">e.g. scheduled reports to email or Slack</div></td>
+            <td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td>
+          </tr>
+          <tr class="group-row" data-group="appdev"><td colspan="8">CUSTOM AI APPLICATION DEVELOPMENT</td></tr>
+          <tr data-group="appdev">
+            <td class="task-cell">Full-stack web application build<div class="task-note">e.g. TapTask, G-ICCS client portal</div></td>
+            <td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td>
+          </tr>
+          <tr data-group="appdev">
+            <td class="task-cell">AI-powered features within apps<div class="task-note">e.g. smart search, recommendations, chat</div></td>
+            <td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td>
+          </tr>
+          <tr data-group="appdev">
+            <td class="task-cell">WhatsApp and messaging channel bots<div class="task-note">e.g. TapTask customer channel, notifications</div></td>
+            <td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td>
+          </tr>
+          <tr data-group="appdev">
+            <td class="task-cell">Dashboard and reporting tools<div class="task-note">e.g. ADISCO PROMPT O&M tracking views</div></td>
+            <td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-N">N</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-S">S</span></td><td class="rating-cell"><span class="pill pill-P">P</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-pill" style="background:#E1F5EE;color:#0F6E56;">P</span> Primary tool</div>
+      <div class="legend-item"><span class="legend-pill" style="background:#FAEEDA;color:#854F0B;">S</span> Secondary / backup</div>
+      <div class="legend-item"><span class="legend-pill" style="background:#F0EFEB;color:#9B9A94;">N</span> Not suitable</div>
+      <div class="legend-item" style="margin-left:auto;font-size:11px;font-family:var(--font-mono);color:var(--gray-400);">CCU=Claude Computer Use &nbsp; CCW=Claude Cowork &nbsp; OAI=OpenAI Operator &nbsp; CC=Claude Code &nbsp; APF=Apify &nbsp; MCP=MCP+Make &nbsp; LOV=Lovable+Cursor</div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div id="sec-tools" class="section">
+    <div class="section-title">TOOL UNIVERSE</div>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">Claude Computer Use</div><div class="tool-abbr">CCU</div></div>
+        <div class="tool-strength">Full desktop control: apps, files, browser, and terminal simultaneously. OS-level agent with 72.5% OSWorld benchmark (March 2026).</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Technical clients, complex multi-app automation</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Web-only tasks without setup; consumer ease-of-use</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">From $20/month (Pro); API at $3/M tokens in</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Local sandbox; you control folder access</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">Claude Cowork</div><div class="tool-abbr">CCW</div></div>
+        <div class="tool-strength">Autonomous multi-step task execution in an isolated VM with file access. Powered by Claude Opus 4.6 with 1M token context window.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Operators needing autonomous, long-running tasks</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Custom development; raw coding tasks</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">Included in Claude Pro/Max plans</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Isolated VM; permission-gated folder access</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">OpenAI Operator</div><div class="tool-abbr">OAI</div></div>
+        <div class="tool-strength">Browser-based web automation with plug-and-play ease. GPT-5.4 reaches 75% OSWorld, the first AI system above human baseline of 72.4%.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Non-technical clients with web-only automation needs</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Desktop apps, local files, development tasks</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">$200/month (ChatGPT Pro)</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Cloud browser; data processed remotely</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">Claude Code</div><div class="tool-abbr">CC</div></div>
+        <div class="tool-strength">CLI-based agentic coding tool. Code generation, debugging, CLI execution, and multi-agent orchestration. Sentaineinc primary development tool.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Development projects; all Sentaineinc builds</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">No-code automation; consumer web tasks</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">Included in Claude Pro; API billed per token</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Local execution; you control environment</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">Apify</div><div class="tool-abbr">APF</div></div>
+        <div class="tool-strength">Scalable web scraping platform with custom actor development, scheduled crawls, and structured data output. GhanaDataLayer primary platform.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Data intelligence clients; marketplace scraping</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Desktop automation; application development</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">Free tier available; usage-based pricing</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Cloud-executed; data stored in Apify dataset</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">MCP + Make.com</div><div class="tool-abbr">MCP</div></div>
+        <div class="tool-strength">MCP (Model Context Protocol) connects agents to external tools. Make.com orchestrates workflows across SaaS platforms. The integration layer for all agents.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Clients needing SaaS tool integration and automation</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Frontend UI; standalone data extraction</span></div>
+          <div class="tool-meta-item"><span class="meta-label">COST</span><span class="meta-val">Make.com free tier; MCP is open standard</span></div>
+          <div class="tool-meta-item"><span class="meta-label">DATA</span><span class="meta-val">Depends on connected tools; review per integration</span></div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-header"><div class="tool-name">Lovable + Cursor</div><div class="tool-abbr">LOV</div></div>
+        <div class="tool-strength">Lovable builds React/Supabase full-stack apps via prompts. Cursor handles frontend-only code edits. Together they cover the full app development lifecycle.</div>
+        <div class="tool-meta">
+          <div class="tool-meta-item"><span class="meta-label">BEST FOR</span><span class="meta-val">Product clients needing a full web or mobile app</span></div>
+          <div class="tool-meta-item"><span class="meta-label">CANNOT</span><span class="meta-no">Agent orchestration; scraping; CLI tasks</span></div>
+          <div class="tool-meta-item"><span class="meta-label">TOOL SPLIT</span><span class="meta-val">Lovable for Supabase/backend; Cursor for frontend only</span></div>
+          <div class="tool-meta-item"><span class="meta-label">STACK</span><span class="meta-val">React, Vite, TypeScript, Supabase, Tailwind CSS</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKEND -->
+  <div id="sec-backend" class="section">
+    <div class="section-title">BACKEND PLATFORM DECISION</div>
+    <div class="backend-intro">
+      <h3>Supabase is the Sentaineinc default</h3>
+      <p>All new client projects start with Supabase unless specific conditions apply. Use this table to identify when to deviate. Document your backend choice and rationale in the project Discovery Document before any code is written.</p>
+    </div>
+    <div class="default-rule">
+      <h4>DEFAULT RULE</h4>
+      <p>Use Supabase for all new projects. Override only when one of the four conditions applies: existing Firebase project to extend; strong offline-first requirement; data residency demands self-hosted infrastructure; or explicitly NoSQL document-centric data model required.</p>
+    </div>
+    <div class="backend-table-wrap">
+      <table class="backend-table">
+        <thead>
+          <tr>
+            <th>Criterion</th>
+            <th class="th-supa">Supabase (default)</th>
+            <th class="th-fire">Firebase</th>
+            <th class="th-other">Other (Postgres, PocketBase, etc.)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Database type</td><td>PostgreSQL - relational, structured, SQL-native</td><td>Firestore - NoSQL document store, flexible schema</td><td>Use when client has a specific DB already in production</td></tr>
+          <tr><td>Auth requirements</td><td>Built-in Auth with RLS; fine-grained row-level security</td><td>Strong Auth with social login; simpler RLS model</td><td>Use when client runs an existing Identity Provider (Okta, Auth0)</td></tr>
+          <tr><td>Real-time needs</td><td>Realtime subscriptions via Postgres CDC; excellent for dashboards</td><td>Realtime listeners built-in; excellent for chat and live data</td><td>Use when extreme scale or event streaming needed (Kafka, etc.)</td></tr>
+          <tr><td>Offline-first</td><td>Limited native offline; requires additional client logic</td><td>Strong offline support via Firestore local persistence</td><td>Use PocketBase or custom SQLite when offline-first is critical (e.g. G-ICCS)</td></tr>
+          <tr><td>File storage</td><td>Supabase Storage - S3-compatible; good for structured file access</td><td>Firebase Storage - GCS-backed; strong for mobile-first apps</td><td>Use S3 or Cloudflare R2 when cost at scale is the priority</td></tr>
+          <tr><td>Edge functions</td><td>Deno-based Edge Functions; lower cold start</td><td>Cloud Functions for Firebase - Node.js; mature ecosystem</td><td>Use Cloudflare Workers or AWS Lambda for enterprise scale</td></tr>
+          <tr><td>Ghana DPA / data residency</td><td>Self-hostable on any cloud region; full data control</td><td>Google Cloud managed; less control over data residency</td><td>Self-hosted Postgres on local infra for maximum compliance</td></tr>
+          <tr><td>Existing client stack</td><td>Ideal when client uses React, Next.js, or any SQL-friendly stack</td><td>Ideal when client uses Google Workspace or Android-first</td><td>Match the client's existing ecosystem to reduce migration cost</td></tr>
+          <tr><td>Team familiarity</td><td>Sentaineinc default - team trained on Supabase</td><td>Acceptable - ADISCO PROMPT baseline; team has experience</td><td>Requires upfront spike and documentation before committing</td></tr>
+          <tr><td>Pricing at scale</td><td>Predictable pricing; free tier generous for MVP stage</td><td>Can be expensive with high read/write frequency at scale</td><td>Self-hosted is cheapest at scale; requires DevOps overhead</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div id="sec-checklist" class="section">
+    <div class="section-title">CLIENT SCOPING CHECKLIST</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:24px;line-height:1.6;">Answer these five questions at the start of every client discovery conversation before recommending any tool. Skipping this checklist is the most common source of incorrect tool selection and scope creep.</p>
+    <div class="checklist-grid">
+      <div class="checklist-card">
+        <div class="q-number">1</div>
+        <div class="q-body">
+          <div class="q-question">Where does the client's data live and who controls it?</div>
+          <div class="q-why">Determines whether a cloud-executed tool like OpenAI Operator is safe to use, or whether a local solution like Claude Computer Use is required. Also triggers <strong>Ghana DPA</strong> and <strong>EU AI Act</strong> compliance review. If the client's data is sensitive, cloud-executed agents are high risk by default.</div>
+        </div>
+      </div>
+      <div class="checklist-card">
+        <div class="q-number">2</div>
+        <div class="q-body">
+          <div class="q-question">What is the client's technical maturity level?</div>
+          <div class="q-why">Low maturity clients need simpler, managed tools with clear UIs (OpenAI Operator, Make.com). High-maturity clients can absorb Claude Computer Use, Claude Code, or Apify actors. <strong>Mismatching tool to maturity creates delivery risk</strong> and increases support burden post-handover.</div>
+        </div>
+      </div>
+      <div class="checklist-card">
+        <div class="q-number">3</div>
+        <div class="q-body">
+          <div class="q-question">Does this task require human oversight at any point?</div>
+          <div class="q-why">Autonomous agents that take irreversible actions (send emails, make payments, delete records) <strong>must have a human-in-the-loop checkpoint</strong>. This is both a safety design requirement and a compliance requirement under the EU AI Act for high-risk AI classification. No exceptions.</div>
+        </div>
+      </div>
+      <div class="checklist-card">
+        <div class="q-number">4</div>
+        <div class="q-body">
+          <div class="q-question">What is the client's budget range and timeline?</div>
+          <div class="q-why">Tool selection must fit the client's budget. Claude Computer Use via API is $3/M tokens in. OpenAI Operator requires $200/month ChatGPT Pro. <strong>Always confirm who holds and pays for tool subscriptions</strong> before scoping. Surprises here kill projects at delivery.</div>
+        </div>
+      </div>
+      <div class="checklist-card">
+        <div class="q-number">5</div>
+        <div class="q-body">
+          <div class="q-question">Does the client have an existing tech stack we must integrate with?</div>
+          <div class="q-why">Existing stacks (legacy ERP, Google Workspace, Salesforce, bespoke databases) constrain tool choice. <strong>Map the client's current systems in the first session.</strong> This determines backend choice (Supabase vs Firebase vs other) and sets the real integration complexity before any commitments are made.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RISK -->
+  <div id="sec-risk" class="section">
+    <div class="section-title">RISK AND COMPLIANCE FILTER</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:24px;line-height:1.6;">Apply this filter before deploying any agent or automation to a client environment. These checks protect Sentaineinc legally and commercially. None of them are optional.</p>
+    <div class="risk-grid">
+      <div class="risk-card">
+        <div class="risk-area">GHANA DATA PROTECTION ACT</div>
+        <div class="risk-question">Does the system process personal data of Ghanaian residents?</div>
+        <div class="risk-action">Confirm data controller registration. Implement consent flows. Document all data flows in the project Discovery Document before any deployment.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-area">EU AI ACT COMPLIANCE</div>
+        <div class="risk-question">Is the agent taking autonomous, consequential actions on behalf of a person?</div>
+        <div class="risk-action">Classify the system risk level. If high-risk: add human oversight checkpoints, technical documentation, and full audit logs before go-live.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-area">PROMPT INJECTION RISK</div>
+        <div class="risk-question">Can a third party influence agent behaviour through content it processes?</div>
+        <div class="risk-action">Sandbox all external inputs. Never pass raw web content directly to an agent without a sanitisation layer. Log all agent tool calls.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-area">DATA EXFILTRATION RISK</div>
+        <div class="risk-question">Can the agent access and transmit sensitive data outside its intended scope?</div>
+        <div class="risk-action">Apply least-privilege access. Log all agent actions. Restrict folder and API access to the minimum required for the specific task only.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-area">IRREVERSIBLE ACTIONS</div>
+        <div class="risk-question">Can the agent delete records, send emails, or make payments without confirmation?</div>
+        <div class="risk-action">Mandatory human-in-the-loop checkpoint before any destructive or financial action. This is non-negotiable for all Sentaineinc deployments.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-area">CLIENT DATA RESIDENCY</div>
+        <div class="risk-question">Does the client require data to stay within Ghana or a specific region?</div>
+        <div class="risk-action">Select backend and tools accordingly. Avoid cloud-managed tools that process data in unpredictable regions. Default to self-hosted Postgres for maximum compliance.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLES -->
+  <div id="sec-examples" class="section">
+    <div class="section-title">WORKED EXAMPLES</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:24px;line-height:1.6;">Three real Sentaineinc projects mapped through the framework. Use these as templates for client scoping conversations.</p>
+    <div class="example-tabs">
+      <button class="ex-tab active" onclick="showExample('ghana', this)">GhanaDataLayer</button>
+      <button class="ex-tab" onclick="showExample('taptask', this)">TapTask</button>
+      <button class="ex-tab" onclick="showExample('giccs', this)">G-ICCS</button>
+    </div>
+    <div id="ex-ghana" class="example-panel active">
+      <div class="ex-card">
+        <div class="ex-header"><h3>GhanaDataLayer</h3><p>DATA EXTRACTION AND INTELLIGENCE PIPELINES</p></div>
+        <div class="ex-rows">
+          <div class="ex-row"><div class="ex-label">BRIEF</div><div class="ex-value">Build a structured data intelligence platform scraping West African marketplaces (Jobberman Ghana, Tonaton, Jiji Ghana) and delivering structured data for analysis.</div></div>
+          <div class="ex-row ex-primary"><div class="ex-label">PRIMARY TOOL</div><div class="ex-value">Apify: custom actors per marketplace, scheduled crawls, structured JSON output to Supabase.</div></div>
+          <div class="ex-row"><div class="ex-label">SECONDARY</div><div class="ex-value">Claude Code (actor scaffolding and debugging), MCP + Make.com (delivery pipeline), Claude Computer Use (handling dynamic JS-rendered pages).</div></div>
+          <div class="ex-row"><div class="ex-label">BACKEND</div><div class="ex-value">Supabase (default). Structured relational schema for job, product, and pricing data. PostgreSQL suits the structured query patterns needed.</div></div>
+          <div class="ex-row ex-risk"><div class="ex-label">KEY RISKS</div><div class="ex-value">IP blocking by target sites; rate limiting; schema changes on target platforms. Mitigate with rotating proxies in Apify and regular actor maintenance schedules.</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="ex-taptask" class="example-panel">
+      <div class="ex-card">
+        <div class="ex-header"><h3>TapTask</h3><p>CUSTOM AI APPLICATION DEVELOPMENT</p></div>
+        <div class="ex-rows">
+          <div class="ex-row"><div class="ex-label">BRIEF</div><div class="ex-value">Build a service provider marketplace for Ghana with WhatsApp as the primary customer channel and a web app as the provider dashboard and admin panel.</div></div>
+          <div class="ex-row ex-primary"><div class="ex-label">PRIMARY TOOL</div><div class="ex-value">Lovable + Cursor: React/Vite/TypeScript frontend, Supabase backend, WhatsApp API integrated via MCP + Make.com.</div></div>
+          <div class="ex-row"><div class="ex-label">SECONDARY</div><div class="ex-value">Claude Code (backend logic, edge functions, agent features), MCP (Supabase, notifications, WhatsApp integration channels).</div></div>
+          <div class="ex-row"><div class="ex-label">BACKEND</div><div class="ex-value">Supabase (default). Auth, RLS policies, Realtime for job status updates, Storage for provider media. Ghana Mobile Money integration via Stripe or Paystack.</div></div>
+          <div class="ex-row ex-risk"><div class="ex-label">KEY RISKS</div><div class="ex-value">WhatsApp Business API approval timelines; onboarding redirect race conditions in role resolution; Mobile Money payment integration complexity in Ghana.</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="ex-giccs" class="example-panel">
+      <div class="ex-card">
+        <div class="ex-header"><h3>G-ICCS (Clinical Software)</h3><p>CUSTOM AI APPLICATION DEVELOPMENT</p></div>
+        <div class="ex-rows">
+          <div class="ex-row"><div class="ex-label">BRIEF</div><div class="ex-value">Build a clinical information and case management system for Dr. F.N. Ghartey. Must support offline-first use in clinical settings with full Ghana DPA compliance.</div></div>
+          <div class="ex-row ex-primary"><div class="ex-label">PRIMARY TOOL</div><div class="ex-value">Lovable + Cursor (frontend), Claude Code (clinical logic, AI-assisted diagnostic features, and audit logging).</div></div>
+          <div class="ex-row"><div class="ex-label">SECONDARY</div><div class="ex-value">MCP (integrations), Claude Computer Use (document processing and structured report generation from clinical notes).</div></div>
+          <div class="ex-row ex-warning"><div class="ex-label">BACKEND OVERRIDE</div><div class="ex-value">Offline-first requirement overrides Supabase default. Consider PocketBase or local Postgres. Final decision pending offline scope confirmation in Discovery session.</div></div>
+          <div class="ex-row ex-risk"><div class="ex-label">KEY RISKS</div><div class="ex-value">Ghana DPA compliance for patient data; data residency must be confirmed before any cloud tool is used; offline sync conflicts. Human-in-the-loop mandatory for any AI-assisted diagnostic output.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CCA -->
+  <div id="sec-cca" class="section">
+    <div class="section-title">CCA CERTIFICATION REFERENCE</div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:24px;line-height:1.6;">Key concepts from this framework mapped directly to Claude Certified Architect certification content areas.</p>
+    <div class="stat-bar">
+      <div class="stat-card"><div class="stat-label">OSWORLD BENCHMARK - CLAUDE</div><div class="stat-val">72.5%</div><div class="stat-sub">Near-human performance (March 2026)</div></div>
+      <div class="stat-card"><div class="stat-label">OSWORLD BENCHMARK - GPT-5.4</div><div class="stat-val">75.0%</div><div class="stat-sub">First AI above human baseline (72.4%)</div></div>
+      <div class="stat-card"><div class="stat-label">AI AGENT MARKET CAGR</div><div class="stat-val">46.3%</div><div class="stat-sub">$7.84B (2025) to $52.62B (2030)</div></div>
+      <div class="stat-card"><div class="stat-label">ENTERPRISE ADOPTION BY 2026</div><div class="stat-val">40%</div><div class="stat-sub">Apps embedding AI agents (Gartner)</div></div>
+    </div>
+    <div class="cca-grid">
+      <div class="cca-block">
+        <div class="cca-block-header arch">ARCHITECTURE DECISIONS</div>
+        <div class="cca-items">
+          <div class="cca-item"><div class="cca-dot dot-teal"></div><div>MCP (Model Context Protocol) is the standard for connecting agents to external tools. Master this first; it underpins every Sentaineinc agent build.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-teal"></div><div>A2A (Agent2Agent Protocol, Google, April 2025) governs how agents communicate with other agents in multi-agent systems. MCP = tools. A2A = agent-to-agent.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-teal"></div><div>OS-level agents vs browser-based agents are two distinct architectural patterns with different security profiles, data exposure risks, and capability ceilings.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-teal"></div><div>Human-in-the-loop checkpoints are a design requirement, not an afterthought. Build them into the architecture before any code is written. This is non-negotiable for consequential actions.</div></div>
+        </div>
+      </div>
+      <div class="cca-block">
+        <div class="cca-block-header security">SECURITY AND COMPLIANCE CONCEPTS</div>
+        <div class="cca-items">
+          <div class="cca-item"><div class="cca-dot dot-amber"></div><div>Prompt injection: external content manipulating agent behaviour. Always sanitise inputs before passing to any agent. Log all tool calls.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-amber"></div><div>Least-privilege access: agents must only access the tools and data they need for the specific task. Scope permissions per task, not per agent identity.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-amber"></div><div>Sandboxed vs cloud-executed environments carry different data exposure profiles and trust models. Always match environment to data sensitivity.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-amber"></div><div>EU AI Act: classifies AI systems by risk level. Autonomous agents with consequential actions may fall under high-risk classification, requiring additional compliance measures.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-amber"></div><div>Ghana Data Protection Act: applies to any system processing personal data of Ghanaian residents. Data controller registration is mandatory.</div></div>
+        </div>
+      </div>
+      <div class="cca-block">
+        <div class="cca-block-header market">MARKET AND TOOL CONTEXT</div>
+        <div class="cca-items">
+          <div class="cca-item"><div class="cca-dot dot-gray"></div><div>Claude Computer Use: OS-level, developer-oriented, 72.5% OSWorld. Best for technical clients with complex multi-app requirements.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-gray"></div><div>OpenAI Operator (GPT-5.4): browser-based, 75% OSWorld, first AI system above human baseline of 72.4%. Best for web-only, non-technical clients.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-gray"></div><div>Claude Cowork: Anthropic autonomous desktop product. Claude Opus 4.6, 1M token context window, isolated VM execution.</div></div>
+          <div class="cca-item"><div class="cca-dot dot-gray"></div><div>88% of AI agent pilots never reach production. 88% of companies that do deploy report revenue increase. The production gap is real and is addressed by the scoping checklist and risk filter in this framework.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-bar">
+  SENTAINEINC LTD - ACCRA, GHANA - INTERNAL AND CLIENT REFERENCE - v1.0 - MARCH 2026 - MAINTAINED BY CHARLES LONGDON
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-' + id).classList.add('active');
+}
+
+function filterMatrix(group, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#matrix-body tr').forEach(row => {
+    if (group === 'all') {
+      row.classList.remove('hidden-row');
+    } else {
+      const rg = row.getAttribute('data-group');
+      row.classList.toggle('hidden-row', rg !== group);
+    }
+  });
+}
+
+function showExample(id, btn) {
+  document.querySelectorAll('.ex-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.example-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ex-' + id).classList.add('active');
+}
+</script>
+</body>
+</html>
